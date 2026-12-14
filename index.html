@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NPM-1 · Nail Polish Machine · Build Dossier</title>
+<meta name="claude:search" content="A build dossier for a Raspberry Pi pen-plotter that grows from drawing on paper to painting to applying nail polish. Tabs cover a phased roadmap, decision cards, a shopping list with prices, a one-step-at-a-time build guide, and a blueprint-style machine simulator that plots pen, brush or polish strokes and exports G-code. Looks like an engineering spec sheet with a dark blueprint lab.">
+<style>
+:root{
+  --paper:#F4F2EC; --paper2:#EBE8DF; --card:#FBFAF6;
+  --ink:#121A2B; --ink2:#3A4357; --mute:#767C8C; --rule:#D9D5C9; --rule2:#C4BFB0;
+  --accent:#E2552B; --accent2:#FBE3D9; --blue:#1F4FB8; --ok:#2C7A4B; --okbg:#E1F0E6; --warn:#A86A12;
+  --bp:#0B1F3A; --bp2:#112B4F; --bp3:#18396A; --bpline:rgba(150,190,255,.14); --bptext:#D3E2FF; --bpmute:#7F9BC8;
+  --sans:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code","Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono)}
+.label{font:600 10.5px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+h1,h2,h3,h4{margin:0;letter-spacing:-.015em}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+code,.code{font-family:var(--mono);font-size:.86em;background:var(--paper2);border:1px solid var(--rule);padding:1px 6px;border-radius:3px}
+
+/* ---------- Header / title block ---------- */
+.mast{border-bottom:2px solid var(--ink);background:var(--paper)}
+.docstrip{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.docstrip .l{display:flex;gap:18px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:8px;box-shadow:0 0 0 3px var(--accent2)}
+.mastgrid{display:grid;grid-template-columns:1fr auto;gap:32px;padding:34px 0 30px;align-items:end}
+.brand{display:flex;flex-direction:column;gap:10px}
+.brand .code-name{font:700 64px/0.9 var(--sans);letter-spacing:-.045em}
+.brand .code-name span{color:var(--accent)}
+.brand .sub{font-size:19px;color:var(--ink2);max-width:620px;line-height:1.4}
+.tblock{border:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(3,auto);min-width:440px;background:var(--card)}
+.tblock div{padding:8px 14px;border-right:1px solid var(--rule2);border-bottom:1px solid var(--rule2)}
+.tblock div:nth-child(3n){border-right:0}
+.tblock div:nth-last-child(-n+3){border-bottom:0}
+.tblock b{display:block;font:600 14px/1.3 var(--mono);color:var(--ink);margin-top:3px;letter-spacing:0}
+
+/* ---------- Tabs ---------- */
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(244,242,236,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav.tabs .wrap{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{appearance:none;border:0;background:none;padding:15px 20px 13px;font:600 13.5px/1 var(--sans);color:var(--mute);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;display:flex;gap:9px;align-items:baseline}
+nav.tabs button i{font:600 10.5px var(--mono);font-style:normal;color:var(--rule2)}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs button.on i{color:var(--accent)}
+nav.tabs .beta{font:700 9px var(--mono);letter-spacing:.1em;background:var(--ink);color:#fff;padding:3px 5px 2px;border-radius:2px}
+
+section.view{display:none;padding:40px 0 80px}
+section.view.on{display:block}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.sechead h2{font-size:30px;font-weight:700}
+.sechead p{margin:6px 0 0;color:var(--ink2);max-width:640px}
+
+/* ---------- Generic ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.panel{background:var(--card);border:1px solid var(--rule);padding:22px 24px}
+.panel h3{font-size:17px;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px 4px;border:1px solid var(--rule2);color:var(--ink2);background:var(--paper)}
+.pill.ok{background:var(--okbg);border-color:#B5D8C1;color:var(--ok)}
+.pill.acc{background:var(--accent2);border-color:#F2B9A3;color:#B23A15}
+.pill.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn{appearance:none;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font:600 14px/1 var(--sans);padding:13px 18px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.btn:hover{background:#000}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--paper2)}
+.btn.acc{background:var(--accent);border-color:var(--accent)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+ul.clean{margin:0;padding:0;list-style:none}
+ul.ticks{margin:0;padding:0;list-style:none}
+ul.ticks li{padding:7px 0 7px 22px;position:relative;border-bottom:1px dashed var(--rule)}
+ul.ticks li:last-child{border-bottom:0}
+ul.ticks li:before{content:"";position:absolute;left:2px;top:15px;width:9px;height:1.5px;background:var(--accent)}
+
+/* ---------- Overview ---------- */
+.specs{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid var(--ink);background:var(--card);margin-bottom:34px}
+.specs div{padding:16px 18px;border-right:1px solid var(--rule2)}
+.specs div:last-child{border-right:0}
+.specs b{display:block;font-size:16px;margin-top:6px;font-weight:650}
+.specs small{color:var(--mute);font-size:12.5px}
+.roadmap{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:8px 0 36px;border-top:1.5px solid var(--ink)}
+.phase{padding:18px 16px 18px 0;position:relative;border-right:1px solid var(--rule)}
+.phase+.phase{padding-left:16px}
+.phase:last-child{border-right:0}
+.phase .n{font:700 12px var(--mono);color:var(--mute);letter-spacing:.1em}
+.phase h4{font-size:16px;margin:6px 0 6px}
+.phase p{font-size:13.5px;color:var(--ink2);margin-bottom:10px}
+.phase .gate{font-size:12.5px;color:var(--ink);border-left:2px solid var(--accent);padding-left:9px;line-height:1.4}
+.phase .gate em{display:block;font:600 9.5px var(--mono);letter-spacing:.14em;color:var(--accent);font-style:normal;margin-bottom:2px}
+.phase.cur:before{content:"YOU ARE HERE";position:absolute;top:-11px;left:16px;font:700 9.5px var(--mono);letter-spacing:.12em;background:var(--accent);color:#fff;padding:3px 6px}
+.phase:first-child.cur:before{left:0}
+.phase.done .n{color:var(--ok)}
+.diagram{background:var(--bp);border:1px solid var(--bp);padding:10px;background-image:linear-gradient(var(--bpline) 1px,transparent 1px),linear-gradient(90deg,var(--bpline) 1px,transparent 1px);background-size:24px 24px}
+.diagram svg{width:100%;height:auto;display:block}
+.safety{border:1.5px solid var(--accent);background:#FFF7F3}
+.safety h3{color:#B23A15}
+.safety ol{margin:0;padding-left:20px}
+.safety li{margin:0 0 8px}
+
+/* ---------- Decisions ---------- */
+.decbar{display:flex;gap:18px;align-items:center}
+.meter{width:200px;height:6px;background:var(--paper2);border:1px solid var(--rule)}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.dec{border:1px solid var(--rule);background:var(--card);margin-bottom:18px}
+.dec-h{display:grid;grid-template-columns:70px 1fr auto;gap:18px;padding:18px 22px;border-bottom:1px solid var(--rule);align-items:start}
+.dec-h .id{font:700 22px/1 var(--mono);color:var(--rule2)}
+.dec.decided .dec-h .id{color:var(--ok)}
+.dec-h h3{font-size:18px;margin-bottom:4px}
+.dec-h p{color:var(--ink2);margin:0;font-size:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.opt{padding:16px 20px 18px;border-right:1px solid var(--rule);cursor:pointer;position:relative;transition:background .15s}
+.opt:last-child{border-right:0}
+.opt:hover{background:var(--paper)}
+.opt .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.opt h4{font-size:15px}
+.opt .cost{font:600 12px var(--mono);color:var(--ink2)}
+.opt .g,.opt .w{font-size:13px;line-height:1.45;margin:6px 0 0;padding-left:16px;position:relative;color:var(--ink2)}
+.opt .g:before{content:"+";position:absolute;left:0;color:var(--ok);font-weight:700;font-family:var(--mono)}
+.opt .w:before{content:"!";position:absolute;left:2px;color:var(--warn);font-weight:700;font-family:var(--mono)}
+.opt .radio{width:18px;height:18px;border:1.5px solid var(--rule2);border-radius:50%;flex:none;display:grid;place-items:center}
+.opt.sel{background:#F3F8F4;box-shadow:inset 0 3px 0 var(--ok)}
+.opt.sel .radio{border-color:var(--ok)}
+.opt.sel .radio:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.rec{font:700 9.5px var(--mono);letter-spacing:.1em;color:var(--accent);margin-left:6px}
+
+/* ---------- Parts ---------- */
+.ptable{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--rule);font-size:14px}
+.ptable th{text-align:left;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:11px 14px;border-bottom:1.5px solid var(--ink);background:var(--paper)}
+.ptable td{padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ptable tr.grp td{background:var(--paper2);font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--rule2);padding:10px 14px}
+.ptable tr.grp td span{float:right;color:var(--ink2);font-weight:600}
+.ptable td.num{font-family:var(--mono);white-space:nowrap;text-align:right}
+.ptable .srch{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.ptable .note{color:var(--mute);font-size:12.5px;margin-top:2px}
+.ptable tr.have td:not(.ck){color:var(--mute)}
+.ptable tr.have .pname{text-decoration:line-through;text-decoration-color:var(--rule2)}
+.ck input{width:20px;height:20px;accent-color:var(--ok);cursor:pointer}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);background:var(--card);margin-bottom:22px}
+.totals div{padding:16px 20px;border-right:1px solid var(--rule2)}
+.totals div:last-child{border-right:0}
+.totals b{display:block;font:700 26px/1.1 var(--mono);margin-top:6px;letter-spacing:-.02em}
+
+/* ---------- Build guide ---------- */
+.phasebar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:26px}
+.phasebar div{border-top:4px solid var(--rule);padding-top:8px}
+.phasebar div.done{border-top-color:var(--ok)}
+.phasebar div.cur{border-top-color:var(--accent)}
+.phasebar b{font-size:13px;display:block}
+.phasebar small{font:600 10.5px var(--mono);color:var(--mute)}
+.stepcard{display:grid;grid-template-columns:1fr 340px;border:1.5px solid var(--ink);background:var(--card)}
+.stepmain{padding:30px 34px 32px}
+.stepmain .k{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.stepmain h3{font-size:30px;line-height:1.15;margin-bottom:14px;max-width:640px}
+.stepmain .why{font-size:15.5px;color:var(--ink2);border-left:2px solid var(--rule2);padding-left:14px;margin-bottom:22px;max-width:680px}
+.stepmain ol{margin:0 0 6px;padding:0;counter-reset:s;list-style:none}
+.stepmain ol li{counter-increment:s;padding:11px 0 11px 44px;position:relative;border-top:1px solid var(--rule);font-size:15px}
+.stepmain ol li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:11px;font:700 13px var(--mono);color:var(--accent)}
+.stepside{border-left:1px solid var(--rule);background:var(--paper);padding:26px 26px;display:flex;flex-direction:column;gap:20px}
+.donewhen{background:var(--okbg);border:1px solid #B5D8C1;padding:14px 16px;font-size:14px;color:#1d5134}
+.donewhen .label{color:var(--ok);margin-bottom:6px;display:block}
+.stepside .actions{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.allclear{padding:60px;text-align:center}
+
+/* ---------- Log ---------- */
+.log{border:1px solid var(--rule);background:var(--card)}
+.logrow{display:grid;grid-template-columns:120px 90px 1fr 170px;gap:16px;padding:13px 20px;border-bottom:1px solid var(--rule);align-items:center;font-size:14px}
+.logrow:last-child{border-bottom:0}
+.logrow .t{font:12px var(--mono);color:var(--mute)}
+textarea.notes{width:100%;min-height:150px;border:1px solid var(--rule);background:var(--card);padding:14px;font:14px/1.5 var(--sans);color:var(--ink);resize:vertical}
+
+/* ---------- Beta Lab (blueprint theme) ---------- */
+#lab{background:var(--bp);color:var(--bptext)}
+#lab .sechead{border-bottom-color:var(--bp3)}
+#lab .sechead p{color:var(--bpmute)}
+#lab .label{color:var(--bpmute)}
+.labgrid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.bedwrap{background:var(--bp2);border:1px solid var(--bp3);padding:14px}
+.bedtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px;flex-wrap:wrap}
+.stage{position:relative;margin:0 auto;touch-action:none}
+.stage canvas{position:absolute;inset:0}
+.tele{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--bp3);margin-top:14px}
+.tele div{padding:10px 12px;border-right:1px solid var(--bp3);border-bottom:1px solid var(--bp3)}
+.tele div:nth-child(4n){border-right:0}
+.tele div:nth-last-child(-n+4){border-bottom:0}
+.tele b{display:block;font:600 15px/1.2 var(--mono);color:#fff;margin-top:4px}
+.tele b.down{color:#FF9B73}
+.ctrl{background:var(--bp2);border:1px solid var(--bp3)}
+.ctrl .blk{padding:16px 18px;border-bottom:1px solid var(--bp3)}
+.ctrl .blk:last-child{border-bottom:0}
+.ctrl .label{display:block;margin-bottom:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--bp3)}
+.seg button{appearance:none;border:0;border-right:1px solid var(--bp3);background:transparent;color:var(--bpmute);font:600 13.5px var(--sans);padding:11px 6px;cursor:pointer;min-height:44px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--bptext);color:var(--bp)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{appearance:none;border:1px solid var(--bp3);background:transparent;color:var(--bptext);font:500 13px var(--sans);padding:9px 11px;cursor:pointer;min-height:40px}
+.chips button:hover{border-color:var(--bpmute)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid var(--bp2);box-shadow:0 0 0 1px var(--bp3);cursor:pointer}
+.sw button.on{box-shadow:0 0 0 2px #fff}
+.rng{display:flex;align-items:center;gap:12px}
+.rng input{flex:1;accent-color:#FF8A5C}
+.rng output{font:600 12.5px var(--mono);color:#fff;min-width:78px;text-align:right}
+.labbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.labbtns .btn{justify-content:center;background:transparent;border-color:var(--bp3);color:var(--bptext);font-size:13.5px}
+.labbtns .btn:hover{background:var(--bp3)}
+.labbtns .btn.run{grid-column:1/-1;background:#FF7A45;border-color:#FF7A45;color:#0B1F3A;font-size:15px}
+.labbtns .btn.run:hover{background:#FF9466}
+.envelope{font-size:13px;color:var(--bptext);border-left:2px solid #FF7A45;padding:2px 0 2px 10px;margin-top:10px;line-height:1.45}
+.hint{font-size:12.5px;color:var(--bpmute);margin-top:8px;line-height:1.45}
+.gwrap{margin-top:20px;border:1px solid var(--bp3);background:#081831;display:none}
+.gwrap.on{display:block}
+.gwrap .gh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bp3)}
+.gwrap pre{margin:0;padding:14px;max-height:260px;overflow:auto;font:12px/1.5 var(--mono);color:#9FC3FF}
+.gwrap .btn{min-height:34px;padding:8px 12px;font-size:12.5px;background:transparent;border-color:var(--bp3);color:var(--bptext)}
+.betatag{display:inline-block;font:700 10px var(--mono);letter-spacing:.14em;background:#FF7A45;color:var(--bp);padding:4px 7px 3px;margin-bottom:10px}
+
+footer{border-top:1px solid var(--rule);padding:22px 0 40px;color:var(--mute);font-size:12.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px}
+
+@media (max-width:980px){
+  .mastgrid{grid-template-columns:1fr}.tblock{min-width:0}
+  .specs{grid-template-columns:repeat(2,1fr)}.specs div{border-bottom:1px solid var(--rule2)}
+  .roadmap{grid-template-columns:repeat(2,1fr)}.phase{padding:18px 14px!important;border-bottom:1px solid var(--rule)}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .stepcard{grid-template-columns:1fr}.stepside{border-left:0;border-top:1px solid var(--rule)}
+  .labgrid{grid-template-columns:1fr}
+  .totals{grid-template-columns:1fr}.totals div{border-right:0;border-bottom:1px solid var(--rule2)}
+  .logrow{grid-template-columns:1fr;gap:4px}
+  .brand .code-name{font-size:48px}
+  .ptable .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="docstrip">
+      <div class="l"><span class="label"><span class="dot"></span>Personal R&amp;D Build</span><span class="label">Raspberry Pi · GRBL · Touch</span></div>
+      <span class="label" id="saveState"><a href="next-steps.html" style="color:var(--accent);text-decoration:none;margin-right:16px">Next steps checklist →</a>Progress saves on this device</span>
+    </div>
+    <div class="mastgrid">
+      <div class="brand">
+        <span class="label">Project NPM-1</span>
+        <div class="code-name">Nail Polish<br>Machine<span>.</span></div>
+        <div class="sub">A Raspberry Pi drawing robot that learns on paper, moves up to paint, and graduates to polishing nails — one gated phase at a time.</div>
+      </div>
+      <div class="tblock">
+        <div><span class="label">Doc No.</span><b>NPM-1-BD</b></div>
+        <div><span class="label">Rev</span><b>A</b></div>
+        <div><span class="label">Date</span><b>2026-12-13</b></div>
+        <div><span class="label">Owner</span><b>L. Lynes</b></div>
+        <div><span class="label">Phase</span><b id="tbPhase">P0</b></div>
+        <div><span class="label">Steps Done</span><b id="tbSteps">0 / 0</b></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap" id="tabs">
+    <button data-v="overview" class="on"><i>01</i>Overview</button>
+    <button data-v="decisions"><i>02</i>Decisions</button>
+    <button data-v="parts"><i>03</i>Shopping List</button>
+    <button data-v="guide"><i>04</i>Build Guide</button>
+    <button data-v="lab"><i>05</i>Beta Lab <span class="beta">BETA</span></button>
+    <button data-v="log"><i>06</i>Build Log</button>
+  </div>
+</nav>
+
+<!-- ============ 01 OVERVIEW ============ -->
+<section class="view on" id="overview">
+  <div class="wrap">
+    <div class="specs">
+      <div><span class="label">Brain</span><b>Raspberry Pi 4</b><small>Already owned</small></div>
+      <div><span class="label">Interface</span><b>Touch Display 2</b><small>Already owned</small></div>
+      <div><span class="label">Motion</span><b>GRBL on Arduino</b><small>Reads G-code, drives motors</small></div>
+      <div><span class="label">Work Area</span><b>~200 × 140 mm</b><small>Paper size, roughly A5</small></div>
+      <div><span class="label">Est. Budget</span><b id="ovBudget">—</b><small>All phases, CAD</small></div>
+    </div>
+
+    <div class="sechead" style="margin-top:6px"><div><span class="label">Roadmap</span><h2>Six phases. Each one has a gate.</h2><p>You don't start a phase until the one before it passes its gate. Paper comes before paint, paint before practice nails, and practice nails before a real finger.</p></div></div>
+    <div class="roadmap" id="roadmap"></div>
+
+    <div class="grid2" style="grid-template-columns:1.35fr 1fr">
+      <div>
+        <span class="label" style="display:block;margin-bottom:10px">System Architecture</span>
+        <div class="diagram">
+<svg viewBox="0 0 720 380" font-family="Consolas, monospace" font-size="11" fill="#D3E2FF">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7F9BC8"/></marker></defs>
+  <g stroke="#7F9BC8" stroke-width="1.3" fill="none" marker-end="url(#ar)">
+    <path d="M150 70 H218"/><path d="M218 82 H150"/>
+    <path d="M370 76 H448"/>
+    <path d="M300 180 V112"/>
+    <path d="M530 112 V176"/>
+    <path d="M470 236 H410 V268"/><path d="M530 236 V268"/><path d="M590 236 H650 V268"/>
+    <path d="M115 300 H448" stroke-dasharray="4 4"/>
+  </g>
+  <g stroke="#D3E2FF" stroke-width="1.4" fill="#112B4F">
+    <rect x="20" y="40" width="130" height="70"/>
+    <rect x="220" y="30" width="150" height="90"/>
+    <rect x="450" y="40" width="160" height="70"/>
+    <rect x="230" y="180" width="140" height="56"/>
+    <rect x="450" y="176" width="160" height="60"/>
+    <rect x="360" y="270" width="90" height="50"/>
+    <rect x="485" y="270" width="90" height="50"/>
+    <rect x="610" y="270" width="90" height="50"/>
+    <rect x="20" y="276" width="95" height="48" stroke="#FF7A45"/>
+  </g>
+  <rect x="220" y="30" width="150" height="5" fill="#FF7A45"/>
+  <g font-weight="700" font-size="12" fill="#fff">
+    <text x="32" y="64">TOUCH DISPLAY 2</text>
+    <text x="232" y="56">RASPBERRY PI 4</text>
+    <text x="462" y="64">ARDUINO UNO</text>
+    <text x="242" y="204">PI CAMERA 3</text>
+    <text x="462" y="200">CNC SHIELD</text>
+    <text x="372" y="292">X MOTOR</text>
+    <text x="497" y="292">Y MOTOR</text>
+    <text x="622" y="292">Z / SERVO</text>
+    <text x="32" y="298" fill="#FF9B73">E-STOP</text>
+  </g>
+  <g fill="#7F9BC8">
+    <text x="32" y="82">touch input</text><text x="32" y="97">beta lab UI</text>
+    <text x="232" y="74">cncjs sender</text><text x="232" y="89">beta lab · g-code</text><text x="232" y="104">opencv (phase 3)</text>
+    <text x="462" y="82">GRBL firmware</text><text x="462" y="97">g-code → steps</text>
+    <text x="242" y="222">nail outline</text>
+    <text x="462" y="218">3× TMC2209 drivers</text><text x="462" y="230">12 V supply</text>
+    <text x="372" y="308">gantry</text><text x="497" y="308">gantry</text><text x="622" y="308">tool lift</text>
+    <text x="32" y="314">cuts motion</text>
+    <text x="388" y="68">USB</text><text x="160" y="62">HDMI/DSI</text>
+    <text x="230" y="296">hard stop line (phase 4)</text>
+  </g>
+  <g fill="none" stroke="#18396A"><rect x="6" y="8" width="708" height="364"/></g>
+  <text x="14" y="366" fill="#7F9BC8" font-size="10">FIG. 1 — SIGNAL PATH · NPM-1 REV A</text>
+</svg>
+        </div>
+      </div>
+      <div class="panel safety">
+        <span class="label" style="color:#B23A15">Non-negotiables</span>
+        <h3 style="margin-top:6px">Safety rules that apply in every phase</h3>
+        <ol>
+          <li><b>The machine never pushes.</b> The tool rides on a spring, and the Z axis has a soft limit it can't go past.</li>
+          <li><b>The E-stop is within reach and gets tested every session</b> once a hand goes anywhere near the bed.</li>
+          <li><b>Practice tips before skin.</b> Twenty practice tips in a row with zero marks outside the nail, or you don't move on.</li>
+          <li><b>Ventilate.</b> Polish and remover are flammable solvents. Keep them away from the power supply and run a fan with a carbon filter.</li>
+          <li><b>Only adults go on the bed, and only you while it's a prototype.</b> This is a hobby build, not a salon device.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 DECISIONS ============ -->
+<section class="view" id="decisions">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="label">Decision Register</span><h2>Choices you need to make</h2><p>Tap an option to lock it in. The recommended pick is flagged, but your call wins. Each decision says which phase needs it, so you only have to answer the near ones now.</p></div>
+      <div class="decbar"><span class="label" id="decCount">0 / 0 decided</span><div class="meter"><i id="decMeter" style="width:0"></i></div></div>
+    </div>
+    <div id="decList"></div>
+  </div>
+</section>
+
+<!-- ============ 03 PARTS ============ -->
+<section class="view" id="parts">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="label">Bill of Materials</span><h2>Shopping list</h2><p>Grouped by phase, so you only buy what the next phase needs. Tick a line once it's bought or you already own it. Prices are rough Canadian estimates for December 2026. Use the search term to find the part on Amazon.ca or similar.</p></div>
+    </div>
+    <div class="totals">
+      <div><span class="label">Still to buy</span><b id="tLeft">$0</b></div>
+      <div><span class="label">Next phase only</span><b id="tNext">$0</b></div>
+      <div><span class="label">Whole project</span><b id="tAll">$0</b></div>
+    </div>
+    <table class="ptable">
+      <thead><tr><th style="width:56px">Have</th><th>Part</th><th class="num" style="text-align:right">Qty</th><th class="num" style="text-align:right">Est. CAD</th><th class="hide-s">Search for</th></tr></thead>
+      <tbody id="pBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 04 GUIDE ============ -->
+<section class="view" id="guide">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="label">Build Guide</span><h2>Your next step</h2><p>This shows one step at a time. When you mark a step done, it moves to the Build Log with a timestamp, and the next one appears.</p></div>
+      <span class="label" id="gCount"></span>
+    </div>
+    <div class="phasebar" id="phasebar"></div>
+    <div id="stepHost"></div>
+  </div>
+</section>
+
+<!-- ============ 05 LAB ============ -->
+<section class="view" id="lab">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="betatag">BETA</span><h2 style="color:#fff">Beta Lab · Machine Simulator</h2><p>Draw on the bed with a finger or load a pattern, then press Run to watch the machine plot it stroke by stroke. Try it with a pen, a brush, or nail polish on a practice tip. When you're happy, export real G-code for the machine.</p></div>
+    </div>
+    <div class="labgrid">
+      <div>
+        <div class="bedwrap">
+          <div class="bedtop">
+            <span class="label" id="bedLabel">BED · 200 × 140 MM · PEN</span>
+            <span class="label" id="bedHint">Draw here with your finger or mouse</span>
+          </div>
+          <div class="stage" id="stage">
+            <canvas id="cBg"></canvas><canvas id="cInk"></canvas><canvas id="cFx"></canvas>
+          </div>
+          <div class="tele">
+            <div><span class="label">X</span><b id="tX">0.00</b></div>
+            <div><span class="label">Y</span><b id="tY">0.00</b></div>
+            <div><span class="label">Tool</span><b id="tTool">UP</b></div>
+            <div><span class="label">Stroke</span><b id="tStroke">0 / 0</b></div>
+            <div><span class="label">Progress</span><b id="tProg">0%</b></div>
+            <div><span class="label">Est. Real Job</span><b id="tEst">0:00</b></div>
+            <div><span class="label">Draw Length</span><b id="tLen">0 mm</b></div>
+            <div><span class="label">Blocked</span><b id="tBlk">0</b></div>
+          </div>
+        </div>
+        <div class="gwrap" id="gwrap">
+          <div class="gh"><span class="label" id="gInfo">G-CODE</span><div style="display:flex;gap:8px"><button class="btn" id="gCopy">Copy</button><button class="btn" id="gDl">Download .gcode</button><button class="btn" id="gClose">Close</button></div></div>
+          <pre id="gPre"></pre>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="blk"><span class="label">Tool head</span>
+          <div class="seg" id="modeSeg"><button data-m="pen" class="on">Pen</button><button data-m="brush">Brush</button><button data-m="polish">Nail Polish</button></div>
+          <div class="hint" id="modeHint"></div>
+        </div>
+        <div class="blk"><span class="label">Patterns</span><div class="chips" id="presets"></div>
+          <div class="envelope" id="envelope" style="display:none">The <b>safety envelope</b> sits inside the nail edge. Any stroke outside it is <b style="color:#FF8A8A">blocked</b>, so the machine will never run it.</div>
+        </div>
+        <div class="blk" id="colorBlk"><span class="label">Colour</span><div class="sw" id="swatches"></div></div>
+        <div class="blk" id="coatBlk" style="display:none"><span class="label">Coat</span>
+          <div class="seg" id="coatSeg"><button data-c="base">Base</button><button data-c="color" class="on">Colour</button><button data-c="top">Top</button></div>
+          <div class="hint">On real nails you run all three coats in order, with drying time in between.</div>
+        </div>
+        <div class="blk"><span class="label">Machine</span>
+          <div class="rng" style="margin-bottom:10px"><span class="label" style="margin:0;min-width:58px">Feed</span><input type="range" id="feed" min="100" max="3000" step="50" value="1500"><output id="feedO">1500 mm/min</output></div>
+          <div class="rng" style="margin-bottom:10px"><span class="label" style="margin:0;min-width:58px">Sim</span><input type="range" id="simx" min="1" max="40" step="1" value="8"><output id="simxO">8× speed</output></div>
+          <div class="rng" id="marginRow" style="display:none;margin-bottom:10px"><span class="label" style="margin:0;min-width:58px">Margin</span><input type="range" id="margin" min="0.3" max="1.5" step="0.1" value="0.8"><output id="marginO">0.8 mm</output></div>
+          <span class="label" style="margin-top:6px">Tool lift (for G-code)</span>
+          <div class="seg" id="liftSeg"><button data-l="servo" class="on">Servo</button><button data-l="z">Z axis</button></div>
+        </div>
+        <div class="blk">
+          <div class="labbtns">
+            <button class="btn run" id="bRun">▶ Run machine</button>
+            <button class="btn" id="bPause">Pause</button>
+            <button class="btn" id="bUndo">Undo stroke</button>
+            <button class="btn" id="bClearInk">Clean bed</button>
+            <button class="btn" id="bClear">Clear paths</button>
+            <button class="btn" id="bG" style="grid-column:1/-1">Export G-code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 LOG ============ -->
+<section class="view" id="log">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="label">Build Log</span><h2>Completed steps</h2><p>Every step you've marked done, newest first. If you made a mistake, undo it from here.</p></div>
+      <div style="display:flex;gap:8px"><button class="btn ghost" id="copyLog">Copy log</button><button class="btn ghost" id="exportLog">Download log</button></div>
+    </div>
+    <div class="log" id="logList"></div>
+    <div style="margin-top:28px">
+      <span class="label" style="display:block;margin-bottom:8px">Bench notes</span>
+      <textarea class="notes" id="notes" placeholder="Steps/mm values, Vref settings, what feed rate looked best, which polish pen worked…"></textarea>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>NPM-1 · Build Dossier · Rev A</span><span>Personal hobby prototype. Not a medical or salon device.</span></div></footer>
+
+<script>
+/* =====================================================================
+   DATA
+   ===================================================================== */
+const PHASES=[
+ {id:0,code:'P0',name:'Simulate',desc:'Run the Beta Lab on the Pi\'s touch screen. No motors yet.',gate:'The Lab runs full screen on the Pi and exports G-code.'},
+ {id:1,code:'P1',name:'Plot',desc:'Build the 2-axis machine and draw with a pen on paper.',gate:'A 100 mm square measures 100 ± 0.5 mm.'},
+ {id:2,code:'P2',name:'Paint',desc:'Swap to brush pens, paint markers, then a real brush.',gate:'5 paintings with no skipped strokes or blobs.'},
+ {id:3,code:'P3',name:'Practice Tips',desc:'Add a Z axis and a camera, then polish fake nail tips.',gate:'20 tips in a row, zero marks outside the nail.'},
+ {id:4,code:'P4',name:'Manicure',desc:'One real finger in a cradle, with the E-stop in your hand.',gate:'E-stop tested at the start of every session.'},
+ {id:5,code:'P5',name:'Pedicure',desc:'A separate toe jig and taller Z travel. Later.',gate:'P4 is reliable for a month.'}
+];
+
+const DECISIONS=[
+ {id:'D0',ph:0,q:'Which Pi and SD card runs the machine?',why:'Your Pi 4 already runs RetroPie. You don\'t want machine experiments breaking your game setup.',rec:'a',opts:[
+   {k:'a',t:'Second microSD in the same Pi',c:'~$15',g:'Swap cards to switch between games and machine',g2:'RetroPie stays untouched',w:'You can\'t game and plot at the same time'},
+   {k:'b',t:'A dedicated new Pi',c:'$90–140',g:'The machine is always set up and ready',g2:'Lets you leave it running for long jobs',w:'Costs more, and you need a second screen or a VNC connection'},
+   {k:'c',t:'Install on the RetroPie card',c:'$0',g:'Nothing to buy',w:'Software clashes could break RetroPie. Not worth it.'}]},
+ {id:'D1',ph:1,q:'How do you get the frame (the moving gantry)?',why:'This decides your budget, how long the build takes, and how accurate the machine is.',rec:'a',opts:[
+   {k:'a',t:'Buy a GRBL drawing-robot kit',c:'$110–190',g:'Motors, belts and board are often included',g2:'Drawing in a weekend',w:'Quality varies, so read reviews and check for TMC drivers'},
+   {k:'b',t:'DIY from extrusion and parts',c:'$150–230',g:'You learn every part, like the Gopher build',g2:'Easy to make it bigger later',w:'More time squaring and tuning'},
+   {k:'c',t:'AxiDraw (commercial)',c:'$650+',g:'Very precise, plug and play',w:'Expensive, and harder to add a camera and Z axis'},
+   {k:'d',t:'Convert an old 3D printer',c:'$0–60',g:'Already has X, Y and Z, and is very rigid',w:'Only makes sense if you already own one'}]},
+ {id:'D2',ph:1,q:'How does the tool lift off the surface?',why:'Paper only needs up or down. Nails are curved, so they need controlled height.',rec:'a',opts:[
+   {k:'a',t:'Servo now, Z axis in Phase 3',c:'$10 → $40',g:'The simplest way to start drawing',g2:'Upgrade when you reach the nail phase',w:'Needs a servo build of GRBL'},
+   {k:'b',t:'Z axis from day one',c:'~$40',g:'Uses standard GRBL',g2:'Controls pressure, which helps brushes too',w:'A bit more to build up front'}]},
+ {id:'D3',ph:1,q:'What controls the motors?',why:'Something has to turn G-code into motor steps quickly and precisely.',rec:'a',opts:[
+   {k:'a',t:'Arduino Uno + GRBL',c:'~$50',g:'A huge community, so every problem has a forum answer',g2:'The Pi just sends it G-code',w:'Older 8-bit board, though that\'s fine for this job'},
+   {k:'b',t:'ESP32 + FluidNC',c:'~$45',g:'Modern, with Wi-Fi and a web interface built in',w:'Fewer beginner guides'},
+   {k:'c',t:'Pi drives the motors directly',c:'~$40',g:'One less board',w:'Linux timing is jittery, which makes rough lines. Not recommended.'}]},
+ {id:'D4',ph:1,q:'What sends jobs from the Pi to the machine?',why:'This app becomes your touch-screen control panel.',rec:'a',opts:[
+   {k:'a',t:'cncjs',c:'Free',g:'A web interface that works well on touch',g2:'Jog buttons and macros (e.g. "dip brush")',w:'Needs Node.js on the Pi'},
+   {k:'b',t:'Universal G-code Sender',c:'Free',g:'Polished, with a 3D preview',w:'Java app, heavy on a Pi 4'},
+   {k:'c',t:'Custom Python sender',c:'Free',g:'Fully yours, and can add the camera later',w:'We\'d write it, so it\'s a project in itself'}]},
+ {id:'D8',ph:2,q:'What paint first?',why:'Each one teaches the machine something different about pressure and refilling.',rec:'a',opts:[
+   {k:'a',t:'Brush pens',c:'~$25',g:'Self-inking, no dipping needed',g2:'Teaches pressure and line width',w:'Limited colours'},
+   {k:'b',t:'Acrylic paint markers',c:'~$25',g:'Bold and opaque',g2:'Behaves the most like polish pens',w:'Needs priming and can blob'},
+   {k:'c',t:'Real brush + paint well',c:'~$30',g:'Real painting',w:'The machine has to learn a dip-and-wipe routine'}]},
+ {id:'D5',ph:3,q:'How does polish get onto the nail?',why:'This is the biggest choice in the project. It decides how neat the result is, how messy the build is, and how safe it is.',rec:'a',opts:[
+   {k:'a',t:'Nail polish pens',c:'~$25',g:'Drops into a pen holder, so it\'s the same as Phase 1',g2:'No dipping, little mess',w:'Fewer colours, and they can dry out'},
+   {k:'b',t:'Brush + dip well',c:'~$20',g:'Use any polish you own',w:'Dip amount is hard to get right, so drips are likely'},
+   {k:'c',t:'Airbrush',c:'$80–150',g:'Even coat, never touches the nail',w:'Overspray, fumes, and it needs masking. Keep for later.'}]},
+ {id:'D6',ph:3,q:'How does the machine find the nail?',why:'The machine has to know exactly where the nail edge is to stay inside it.',rec:'a',opts:[
+   {k:'a',t:'Jig origin first, camera second',c:'$0 → $45',g:'The fixed jig puts the nail in the same spot every time',g2:'Add camera detection once that\'s reliable',w:'Each tip needs a manual size pick at first'},
+   {k:'b',t:'Camera from the start',c:'~$60',g:'Detects any nail shape automatically',w:'Lighting and calibration rabbit hole, and harder to debug'}]},
+ {id:'D7',ph:4,q:'How is the finger held?',why:'A still finger is the difference between a clean nail and a painted cuticle.',rec:'a',opts:[
+   {k:'a',t:'One-finger cradle',c:'~$10',g:'Locks one fingertip at the origin',g2:'Simple to make, easy to escape',w:'Ten setups per manicure'},
+   {k:'b',t:'Full-hand rest',c:'~$20',g:'Faster, does a hand at a time',w:'Fingers drift, so it needs the camera to re-find each nail'}]}
+];
+
+const PARTS=[
+ {ph:0,n:'Raspberry Pi 4',q:1,lo:0,hi:0,s:'—',own:true,note:'Already owned (RetroPie Pi)'},
+ {ph:0,n:'Raspberry Pi Touch Display 2',q:1,lo:0,hi:0,s:'—',own:true,note:'Already owned'},
+ {ph:0,n:'32 GB microSD card (A2)',q:1,lo:12,hi:18,s:'SanDisk Extreme 32GB microSD',note:'The machine\'s own card (D0)'},
+ {ph:1,n:'2-axis GRBL drawing-robot kit',q:1,lo:110,hi:190,s:'GRBL pen plotter drawing robot kit',note:'If D1 = kit. If it includes board, motors and belts, tick the six lines below.'},
+ {ph:1,n:'Arduino Uno R3 (or clone)',q:1,lo:15,hi:35,s:'Arduino Uno R3',note:'Skip if the kit has one'},
+ {ph:1,n:'CNC Shield V3',q:1,lo:10,hi:18,s:'CNC Shield V3 Arduino',note:'Plugs on top of the Uno'},
+ {ph:1,n:'TMC2209 stepper drivers (4-pack)',q:1,lo:25,hi:40,s:'TMC2209 stepper driver 4 pack',note:'Quiet and smooth. A4988s work but are noisy.'},
+ {ph:1,n:'NEMA 17 stepper motors',q:3,lo:45,hi:70,s:'NEMA 17 stepper 42-40',note:'X, Y, plus a spare for the Z axis later'},
+ {ph:1,n:'GT2 belt 5 m + 20T pulleys + idlers',q:1,lo:15,hi:25,s:'GT2 belt pulley idler kit 20T',note:'Steps/mm with these = 80'},
+ {ph:1,n:'12 V 5 A power supply (certified)',q:1,lo:18,hi:30,s:'12V 5A power supply CSA',note:'Buy a certified unit, not a bare one'},
+ {ph:1,n:'MG90S metal-gear servos',q:2,lo:10,hi:16,s:'MG90S servo',note:'Pen lift (one spare)'},
+ {ph:1,n:'Mechanical endstop switches',q:1,lo:8,hi:14,s:'mechanical endstop limit switch 3D printer',note:'For homing'},
+ {ph:1,n:'Dupont jumpers + USB-B cable',q:1,lo:10,hi:15,s:'dupont jumper wire kit',note:''},
+ {ph:1,n:'Fine-liner pens (0.3 / 0.5 mm)',q:1,lo:12,hi:20,s:'Sakura Pigma Micron set',note:'For calibration and first plots'},
+ {ph:1,n:'Bristol / heavy paper pad',q:1,lo:12,hi:18,s:'bristol board pad smooth',note:''},
+ {ph:2,n:'Spring-loaded pen holder',q:1,lo:12,hi:25,s:'pen plotter spring pen holder',note:'Or 3D print one. Keeps pressure gentle.'},
+ {ph:2,n:'Brush pens',q:1,lo:18,hi:30,s:'Tombow dual brush pen set',note:'If D8 = brush pens'},
+ {ph:2,n:'Acrylic paint markers (fine)',q:1,lo:18,hi:30,s:'Posca PC-1M set',note:'Closest to how a polish pen behaves'},
+ {ph:2,n:'Synthetic round brushes + paint well',q:1,lo:12,hi:20,s:'synthetic round brush set palette',note:'For the dip-routine experiments'},
+ {ph:2,n:'Watercolour paper pad',q:1,lo:15,hi:22,s:'watercolor paper pad cold press',note:''},
+ {ph:3,n:'Practice nail tips (500, natural)',q:1,lo:10,hi:16,s:'practice nail tips 500 natural',note:'Your crash-test dummies'},
+ {ph:3,n:'Nail practice stand / tip sticks',q:1,lo:10,hi:18,s:'nail tip practice stand sticks',note:'Holds a tip at the jig origin'},
+ {ph:3,n:'Nail polish pens (set)',q:1,lo:15,hi:30,s:'nail polish pen set',note:'If D5 = polish pens'},
+ {ph:3,n:'Base coat + top coat',q:1,lo:15,hi:25,s:'base coat top coat set',note:''},
+ {ph:3,n:'Small Z-axis linear module (50 mm)',q:1,lo:30,hi:50,s:'mini linear stage lead screw 50mm stepper',note:'Fine height control over a curved nail'},
+ {ph:3,n:'Raspberry Pi Camera Module 3',q:1,lo:35,hi:45,s:'Raspberry Pi Camera Module 3',note:'Looks down to find the nail outline'},
+ {ph:3,n:'USB LED ring light',q:1,lo:15,hi:25,s:'USB LED ring light small',note:'Even light so nail detection works'},
+ {ph:3,n:'Fume extractor / fan with carbon filter',q:1,lo:35,hi:60,s:'fume extractor carbon filter',note:'Polish solvents. Non-negotiable.'},
+ {ph:3,n:'Remover + lint-free wipes',q:1,lo:10,hi:15,s:'lint free nail wipes acetone',note:''},
+ {ph:4,n:'Latching E-stop mushroom button',q:1,lo:10,hi:18,s:'emergency stop button latching',note:'Wired to cut motor power'},
+ {ph:4,n:'Silicone finger rest / cradle',q:1,lo:8,hi:15,s:'silicone finger rest nail',note:'Or 3D print to fit your finger'},
+ {ph:4,n:'Nitrile gloves',q:1,lo:10,hi:15,s:'nitrile gloves',note:'For the other hand while you handle polish'}
+];
+
+const STEPS=[
+ {id:'s01',ph:0,t:'Make the machine its own microSD card',time:'30 min',why:'This keeps your RetroPie card exactly as it is. You swap cards when you want to work on the machine.',do:['Open Raspberry Pi Imager on your laptop and pick Raspberry Pi 4 → Raspberry Pi OS (64-bit) with desktop.','Click the gear/edit settings: hostname <code>npm1</code>, your username and password, Wi-Fi, and enable SSH.','Write it to the new 32 GB card, put the card in the Pi, and power it on.'],chk:'The Pi boots to a desktop on the Touch Display 2, and <code>ssh npm1.local</code> works from your laptop.'},
+ {id:'s02',ph:0,t:'Copy this project folder onto the Pi',time:'10 min',why:'The Beta Lab runs right in the Pi\'s browser, so you don\'t need a server.',do:['From your laptop, run <code>scp -r "F:/TestMapClaude/Nail Polish Machine" npm1.local:~/npm1</code>. A USB stick works too.','On the Pi, open Chromium and go to <code>file:///home/&lt;you&gt;/npm1/index.html</code>.'],chk:'This page opens on the Pi\'s screen.'},
+ {id:'s03',ph:0,t:'Make the Beta Lab launch full screen',time:'20 min',why:'The touch screen becomes the machine\'s control panel, with no desktop clutter.',do:['Test it first: <code>chromium-browser --kiosk file:///home/&lt;you&gt;/npm1/index.html#lab</code>','To launch it at boot, add that line to <code>~/.config/labwc/autostart</code> (Bookworm with labwc). On Wayfire, add it under <code>[autostart]</code> in <code>~/.config/wayfire.ini</code>.','To get out of kiosk mode, press Alt+F4 with a keyboard plugged in.'],chk:'After a reboot, the Lab fills the screen and finger drawing works.'},
+ {id:'s04',ph:0,t:'Draw, run and export your first G-code',time:'15 min',why:'G-code is the list of moves the real machine will follow. You\'ll know what it looks like before any motor exists.',do:['In the Beta Lab, pick Pen, draw something with your finger, and press Run.','Switch to Nail Polish, load "Overspill test", and watch the red blocked strokes. That\'s the safety envelope working.','Press Export G-code → Download. Open the file and find the <code>G0</code> moves (tool up) and <code>G1</code> moves (drawing).'],chk:'You have a .gcode file and can explain the difference between G0 and G1. Phase 0 gate: passed.'},
+ {id:'s05',ph:1,t:'Lock in decisions D1–D4',time:'20 min',why:'The frame, lift, controller and sender decide what you order.',do:['Go to tab 02 Decisions and pick D1, D2, D3 and D4.','In tab 03, tick anything your chosen kit already includes.'],chk:'D1–D4 show green, and the "Next phase only" total is your real order.'},
+ {id:'s06',ph:1,t:'Order the Phase 1 parts',time:'30 min',why:'Only Phase 1. Paint and polish parts can wait until the plotter actually works.',do:['Work down the Phase 1 rows using the search terms.','Pick the certified power supply, not a bare open-frame one.','Tick each row as you order it.'],chk:'Every Phase 1 row is ticked.'},
+ {id:'s07',ph:1,t:'Assemble the frame and square it',time:'2–4 h',why:'A frame that isn\'t square turns a square into a diamond, and later a nail into a smudge.',do:['Build the frame following the kit instructions (or your DIY plan).','Measure both diagonals of the frame. They should match within 1 mm.','Tension the belts so they twang like a low guitar string, without sagging.'],chk:'Both carriages slide end to end by hand with no tight spots.'},
+ {id:'s08',ph:1,t:'Wire the CNC shield and drivers',time:'1–2 h',why:'This is where the electronics get built. Do it slowly and with the power off.',do:['Seat the shield on the Uno. Insert the drivers with the EN pin matched to the EN marking on the shield.','Set each driver\'s current (Vref) using its datasheet and your motor\'s rated current. Write the values in your Bench notes.','Plug the X and Y motors in, then connect the 12 V supply to the shield terminals. Never unplug a motor while the power is on.'],chk:'Power on gives no smell and no hot chips, and the LEDs light.'},
+ {id:'s09',ph:1,t:'Flash GRBL onto the Arduino',time:'30 min',why:'GRBL is the firmware that turns G-code into motor steps.',do:['Servo lift (D2 = a): flash a servo build of GRBL 1.1, which drives the servo through M3 S commands.','Z axis (D2 = b): flash standard GRBL 1.1h from the Arduino IDE.','Open Serial Monitor at 115200 baud.'],chk:'You see <code>Grbl 1.1h [\'$\' for help]</code>.'},
+ {id:'s10',ph:1,t:'Install cncjs on the Pi',time:'30 min',why:'This becomes your touch-friendly control panel for sending jobs.',do:['On the Pi: <code>sudo apt install nodejs npm</code>, then <code>sudo npm install -g cncjs</code>.','Run <code>cncjs</code> and open <code>http://localhost:8000</code>.','Connect to <code>/dev/ttyACM0</code> at 115200.'],chk:'cncjs shows the state <b>Idle</b>, and the jog buttons move the motors.'},
+ {id:'s11',ph:1,t:'Set steps per millimetre',time:'30 min',why:'This is what makes "move 100 mm" really move 100 mm.',do:['Calculate it: (200 steps × 16 microsteps) ÷ (2 mm belt pitch × 20 teeth) = <b>80</b>.','In the cncjs console, send <code>$100=80</code> and <code>$101=80</code>.','Mark a start point, jog X by 100 mm, and measure with a ruler. Repeat for Y.'],chk:'Both axes travel 100 mm ± 0.5 mm.'},
+ {id:'s12',ph:1,t:'Fit limit switches and turn on homing',time:'1 h',why:'Homing gives the machine a known zero position every time, which matters a lot for nails later.',do:['Mount a switch at the X-min and Y-min ends.','Send <code>$21=1</code> (hard limits) and <code>$22=1</code> (homing). Adjust <code>$23</code> if it homes in the wrong direction.','Send <code>$H</code>.'],chk:'<code>$H</code> drives both axes to their switches and stops.'},
+ {id:'s13',ph:1,t:'Mount the pen lift',time:'1 h',why:'If the pen drags between strokes, you get lines everywhere.',do:['Mount the servo or Z axis, with the pen in a holder.','Send <code>M3 S30</code> (up) and <code>M3 S90</code> (down), or <code>G0 Z3</code> / <code>G1 Z0 F300</code> for Z. Tune until the pen just kisses the paper.','Write the up and down values in your Bench notes.'],chk:'The pen lifts cleanly, with no trail between moves.'},
+ {id:'s14',ph:1,t:'Run the calibration square',time:'20 min',why:'This tests whether everything is accurate and square before you try real art.',do:['In the Beta Lab, pick Pen → Calibration, then Export G-code.','Load the file in cncjs and run it on paper.','Measure the square sides and diagonals, and check the circle closes.'],chk:'The sides are 100 ± 0.5 mm and the diagonals match. Phase 1 gate: passed.'},
+ {id:'s15',ph:1,t:'Your first real drawing',time:'30 min',why:'The first fun one.',do:['Freehand something in the Beta Lab, or load Rose or Spiral.','Export, run it in cncjs, and watch.','Write the best feed rate in your Bench notes.'],chk:'It looks like the screen.'},
+ {id:'s16',ph:2,t:'Lock in D8 and order the Phase 2 parts',time:'20 min',why:'Pick your first paint medium.',do:['Choose D8 in Decisions.','Order the Phase 2 rows you need.'],chk:'The parts have arrived.'},
+ {id:'s17',ph:2,t:'Fit the spring-loaded holder',time:'45 min',why:'A brush needs gentle, even pressure, not a hard press.',do:['Swap the pen mount for the spring holder.','Set "down" so the spring is about one-third compressed.'],chk:'Press the tip with your finger. It gives smoothly.'},
+ {id:'s18',ph:2,t:'Brush test sheet',time:'1 h',why:'Find the speed where strokes look painted, not scratchy.',do:['In the Lab, pick Brush → Waves. Export at 600, 1200 and 2000 mm/min.','Run all three on watercolour paper.','Note the winner in your Bench notes.'],chk:'You know your best brush feed rate.'},
+ {id:'s19',ph:2,t:'Teach it to dip a real brush',time:'1–2 h',why:'This is the same skill you\'d need for polish with a brush (D5 option b).',do:['Fix the paint well at a known X,Y position.','Make a cncjs macro "dip": G0 to the well, lower, pause, rub the edge, raise, then return.','Run the dip roughly every 80 mm of drawing (we\'ll add this to the Lab export).'],chk:'A painting finishes without the brush running dry.'},
+ {id:'s20',ph:2,t:'Paint five pieces',time:'a weekend',why:'Five in a row proves it\'s reliable, not a lucky run.',do:['Paint five different designs.','Log every blob or skip and what caused it.'],chk:'Five clean pieces. Phase 2 gate: passed.'},
+ {id:'s21',ph:3,t:'Lock in D5 and D6, then order the Phase 3 parts',time:'30 min',why:'Polish method and nail finding.',do:['Decide D5 and D6.','Order the Phase 3 rows. The fume extractor is not optional.'],chk:'Parts arrived, and the fan is set up at the bench.'},
+ {id:'s22',ph:3,t:'Build the practice-tip jig',time:'1–2 h',why:'The tip has to sit in exactly the same spot every time.',do:['Fix a tip-stick holder to the bed.','Home the machine, jog to the nail centre, and record that X,Y as the jig origin.','The Lab\'s nail view is 30 × 36 mm around that origin.'],chk:'Swap tips five times. The pen point lands on the same spot every time.'},
+ {id:'s23',ph:3,t:'Upgrade to the Z axis',time:'2 h',why:'Nails curve, and the tool has to follow the curve gently.',do:['Mount the Z linear module with the spring holder on it.','Set Z0 so the tip just touches the nail. Software-limit Z so it can\'t go lower (<code>$132</code> + soft limits <code>$20=1</code>).','Switch the Lab\'s tool lift to Z axis.'],chk:'Z can\'t go below the touch point, even if commanded to.'},
+ {id:'s24',ph:3,t:'Polish pen on flat tips',time:'1–2 h',why:'Start on the easy shape.',do:['Lab → Nail Polish → Full coat. Export base, then colour, then top.','Wait 2–3 minutes between coats.','Inspect every tip under the ring light.'],chk:'Even coat, no marks on the edges.'},
+ {id:'s25',ph:3,t:'Curved tips',time:'1–2 h',why:'Real nails curve side to side.',do:['Use natural curved tips.','Let the spring absorb the curve. If edges skip, reduce feed and add a small Z drop at the sides.'],chk:'Edges are covered with nothing outside them.'},
+ {id:'s26',ph:3,t:'Mount the camera and ring light',time:'1 h',why:'This lets the machine see the actual nail instead of guessing its shape.',do:['Mount the Camera Module 3 straight down over the jig.','Ring light around it, no shadows.','Test it with <code>rpicam-still -o test.jpg</code>.'],chk:'A sharp top-down photo of the tip.'},
+ {id:'s27',ph:3,t:'Calibrate the camera to the bed',time:'1 h',why:'Converts camera pixels into machine millimetres.',do:['Print a 5 mm grid and put it at the jig.','Photograph it and measure pixels per mm (we\'ll script this).','Save the numbers in your Bench notes.'],chk:'A 10 mm square on the grid measures 10 mm in the software.'},
+ {id:'s28',ph:3,t:'Auto-detect the nail outline',time:'an evening',why:'The machine uses the real nail shape, shrunk by your safety margin.',do:['Python + OpenCV script (build it together with Claude): photo → nail outline → shrink by margin → strokes.','Send those strokes into the Lab to preview before running.'],chk:'The detected outline matches the real tip within 0.3 mm.'},
+ {id:'s29',ph:3,t:'The 20-tip safety run',time:'an evening',why:'This is the gate between plastic and skin. No shortcuts.',do:['Run 20 practice tips in a row, all three coats.','Any mark outside the nail resets the count to zero.'],chk:'20 clean tips in a row. Phase 3 gate: passed.'},
+ {id:'s30',ph:4,t:'Wire and test the E-stop',time:'1 h',why:'Before a finger ever goes on the bed.',do:['Wire the latching E-stop to cut 12 V motor power (and GRBL reset).','Test it mid-move: everything stops, and the Z lifts or goes limp.','From now on, start every session by pressing it once.'],chk:'Hitting the button stops all motion instantly.'},
+ {id:'s31',ph:4,t:'Make the finger cradle',time:'1–2 h',why:'Locks one fingertip still at the jig origin.',do:['Shape or 3D print a cradle that holds your fingertip at the origin.','It must be easy to pull out in any direction. Never strap the finger in.'],chk:'Five re-seats in a row put the nail on the same spot.'},
+ {id:'s32',ph:4,t:'First real nail: base coat only',time:'30 min',why:'Slow and simple, on yourself, with your hand on the E-stop.',do:['Set a 1.0 mm margin, feed 250, base coat only.','Keep your other hand on the E-stop.','Inspect, remove with remover, and repeat until it\'s boring.'],chk:'Clean base coat, nothing on the skin.'},
+ {id:'s33',ph:5,t:'Plan the pedicure jig',time:'—',why:'Toes need a different jig, taller Z travel and a different camera angle.',do:['Come back to this once Phase 4 has been reliable for a month.'],chk:'Plan written into the README.'}
+];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const K='npm1.v1.';
+const load=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+let done=load('done',[]);           // [{id,at}]
+let picks=load('picks',{});         // {D1:'a'}
+let have=load('have',null);
+if(!have){have={};PARTS.forEach((p,i)=>{if(p.own)have[i]=true});}
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const money=n=>'$'+Math.round(n).toLocaleString('en-CA');
+const isDone=id=>done.some(d=>d.id===id);
+const nextStep=()=>STEPS.find(s=>!isDone(s.id));
+const curPhase=()=>{const n=nextStep();return n?n.ph:5};
+
+/* =====================================================================
+   TABS
+   ===================================================================== */
+function show(v,scroll){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $$('section.view').forEach(s=>s.classList.toggle('on',s.id===v));
+  if(scroll&&location.hash!=='#'+v) history.replaceState(null,'','#'+v); // only on taps: setting a hash during load makes the browser jump to it
+  if(v==='lab') Lab.fit();
+  const navTop=document.querySelector('nav.tabs').offsetTop; if(scroll&&window.scrollY>navTop) window.scrollTo({top:navTop,behavior:'instant'});
+}
+$$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v,true));
+
+/* =====================================================================
+   RENDER: overview / header
+   ===================================================================== */
+function renderHeader(){
+  const cp=curPhase();
+  $('#tbPhase').textContent=PHASES[cp].code+' · '+PHASES[cp].name.toUpperCase();
+  $('#tbSteps').textContent=done.length+' / '+STEPS.length;
+  const mid=PARTS.reduce((a,p)=>a+(p.lo+p.hi)/2,0);
+  $('#ovBudget').textContent='≈ '+money(mid);
+  $('#roadmap').innerHTML=PHASES.map(p=>{
+    const st=STEPS.filter(s=>s.ph===p.id), d=st.filter(s=>isDone(s.id)).length;
+    const cls=p.id<cp?'done':(p.id===cp?'cur':'');
+    return `<div class="phase ${cls}"><div class="n">${p.code} · ${d}/${st.length}${p.id<cp?' · PASSED':''}</div><h4>${p.name}</h4><p>${p.desc}</p><div class="gate"><em>GATE</em>${p.gate}</div></div>`}).join('');
+}
+
+/* =====================================================================
+   RENDER: decisions
+   ===================================================================== */
+function renderDecisions(){
+  const n=Object.keys(picks).length;
+  $('#decCount').textContent=n+' / '+DECISIONS.length+' decided';
+  $('#decMeter').style.width=(n/DECISIONS.length*100)+'%';
+  $('#decList').innerHTML=DECISIONS.map(d=>{
+    const sel=picks[d.id];
+    return `<div class="dec ${sel?'decided':''}">
+      <div class="dec-h"><div class="id">${d.id}</div><div><h3>${d.q}</h3><p>${d.why}</p></div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="pill ${d.ph<=curPhase()?'acc':''}">Needed by ${PHASES[d.ph].code}</span>${sel?'<span class="pill ok">Decided</span>':''}</div></div>
+      <div class="opts">${d.opts.map(o=>`<div class="opt ${sel===o.k?'sel':''}" data-d="${d.id}" data-k="${o.k}">
+        <div class="top"><h4>${o.t}${d.rec===o.k?'<span class="rec">REC</span>':''}</h4><span class="radio"></span></div>
+        <div class="cost">${o.c}</div>
+        <p class="g">${o.g}</p>${o.g2?`<p class="g">${o.g2}</p>`:''}<p class="w">${o.w}</p></div>`).join('')}</div></div>`}).join('');
+  $$('#decList .opt').forEach(el=>el.onclick=()=>{
+    const {d,k}=el.dataset; if(picks[d]===k) delete picks[d]; else picks[d]=k;
+    save('picks',picks); renderDecisions();
+  });
+}
+
+/* =====================================================================
+   RENDER: parts
+   ===================================================================== */
+function renderParts(){
+  const cp=curPhase(); let left=0,next=0,all=0;
+  // "next phase" = the earliest phase at or after the current one that still has parts to buy
+  const nextPh=(PARTS.map((p,i)=>({...p,i})).filter(p=>p.ph>=cp&&!have[p.i]).sort((a,b)=>a.ph-b.ph)[0]||{ph:cp}).ph;
+  let html='';
+  PHASES.forEach(ph=>{
+    const rows=PARTS.map((p,i)=>({...p,i})).filter(p=>p.ph===ph.id); if(!rows.length) return;
+    const sub=rows.reduce((a,p)=>a+(p.lo+p.hi)/2,0);
+    html+=`<tr class="grp"><td colspan="5">${ph.code} · ${ph.name}<span>≈ ${money(sub)}</span></td></tr>`;
+    rows.forEach(p=>{
+      const h=!!have[p.i], m=(p.lo+p.hi)/2; all+=m; if(!h){left+=m; if(p.ph===nextPh) next+=m;}
+      html+=`<tr class="${h?'have':''}"><td class="ck"><input type="checkbox" data-i="${p.i}" ${h?'checked':''} aria-label="have ${p.n}"></td>
+        <td><div class="pname"><b style="font-weight:600">${p.n}</b></div>${p.note?`<div class="note">${p.note}</div>`:''}</td>
+        <td class="num">${p.q}</td><td class="num">${p.hi?('$'+p.lo+'–'+p.hi):'—'}</td><td class="hide-s"><span class="srch">${p.s}</span></td></tr>`;
+    });
+  });
+  $('#pBody').innerHTML=html;
+  $('#tLeft').textContent=money(left); $('#tNext').textContent=money(next); $('#tAll').textContent=money(all);
+  $$('#pBody input').forEach(c=>c.onchange=()=>{ if(c.checked) have[c.dataset.i]=true; else delete have[c.dataset.i]; save('have',have); renderParts(); });
+}
+
+/* =====================================================================
+   RENDER: build guide (one step at a time) + log
+   ===================================================================== */
+function renderGuide(){
+  const cp=curPhase(), s=nextStep();
+  $('#gCount').textContent=done.length+' of '+STEPS.length+' steps complete';
+  $('#phasebar').innerHTML=PHASES.map(p=>{
+    const st=STEPS.filter(x=>x.ph===p.id), d=st.filter(x=>isDone(x.id)).length;
+    return `<div class="${d===st.length?'done':(p.id===cp?'cur':'')}"><b>${p.code} ${p.name}</b><small>${d}/${st.length}</small></div>`}).join('');
+  if(!s){ $('#stepHost').innerHTML=`<div class="panel allclear"><span class="label">All phases complete</span><h3 style="font-size:28px;margin-top:8px">NPM-1 is done.</h3><p>Time to show somebody.</p></div>`; return; }
+  const idx=STEPS.indexOf(s)+1, inPh=STEPS.filter(x=>x.ph===s.ph), pos=inPh.indexOf(s)+1;
+  $('#stepHost').innerHTML=`<div class="stepcard">
+    <div class="stepmain">
+      <div class="k"><span class="pill dark">Step ${String(idx).padStart(2,'0')}</span><span class="pill">${PHASES[s.ph].code} · ${PHASES[s.ph].name} · ${pos}/${inPh.length}</span><span class="pill">${s.time}</span></div>
+      <h3>${s.t}</h3>
+      <div class="why">${s.why}</div>
+      <span class="label" style="display:block;margin-bottom:6px">Do this</span>
+      <ol>${s.do.map(x=>`<li>${x}</li>`).join('')}</ol>
+    </div>
+    <div class="stepside">
+      <div class="donewhen"><span class="label">Done when</span>${s.chk}</div>
+      <div><span class="label" style="display:block;margin-bottom:6px">Phase gate</span><div style="font-size:14px">${PHASES[s.ph].gate}</div></div>
+      <div class="actions">
+        <button class="btn acc" id="markDone">Mark done → Build Log</button>
+        <button class="btn ghost" id="undoLast" ${done.length?'':'disabled'}>Undo last step</button>
+      </div>
+    </div></div>`;
+  $('#markDone').onclick=()=>{done.push({id:s.id,at:new Date().toISOString()});save('done',done);renderAll();window.scrollTo({top:$('nav.tabs').offsetTop});};
+  $('#undoLast').onclick=()=>{done.pop();save('done',done);renderAll();};
+}
+function renderLog(){
+  if(!done.length){$('#logList').innerHTML=`<div class="logrow"><span class="t">—</span><span></span><span style="color:var(--mute)">Nothing logged yet. Finish your first step in the Build Guide.</span><span></span></div>`;return;}
+  $('#logList').innerHTML=[...done].reverse().map(d=>{
+    const s=STEPS.find(x=>x.id===d.id); if(!s) return '';
+    const dt=new Date(d.at);
+    return `<div class="logrow"><span class="t">${dt.toLocaleDateString('en-CA')} ${dt.toTimeString().slice(0,5)}</span><span class="pill ok">${PHASES[s.ph].code}</span><span><b style="font-weight:600">${s.t}</b></span><span style="text-align:right"><button class="btn ghost" style="min-height:34px;padding:7px 12px;font-size:12.5px" data-u="${d.id}">Undo</button></span></div>`}).join('');
+  $$('#logList [data-u]').forEach(b=>b.onclick=()=>{done=done.filter(x=>x.id!==b.dataset.u);save('done',done);renderAll();});
+}
+$('#notes').value=load('notes','');
+$('#notes').oninput=e=>save('notes',e.target.value);
+$('#exportLog').onclick=()=>{
+  const lines=['NPM-1 Build Log','',...done.map(d=>{const s=STEPS.find(x=>x.id===d.id);return `${d.at}  ${PHASES[s.ph].code}  ${s.t}`}),'','Decisions:',...Object.entries(picks).map(([k,v])=>{const d=DECISIONS.find(x=>x.id===k);const o=d.opts.find(x=>x.k===v);return `${k} ${d.q} → ${o.t}`}),'','Bench notes:',$('#notes').value];
+  dl('npm1-build-log.txt',lines.join('\n'),'text/plain');
+};
+$('#copyLog').onclick=()=>{ const b=$('#copyLog');
+  const lines=['NPM-1 Build Log','',...done.map(d=>{const s=STEPS.find(x=>x.id===d.id);return `${d.at}  ${PHASES[s.ph].code}  ${s.t}`}),'','Bench notes:',$('#notes').value];
+  try{navigator.clipboard.writeText(lines.join('\n')).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy log',1400)},()=>{b.textContent='Copy blocked'})}catch(e){b.textContent='Copy blocked'} };
+function dl(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}catch(e){}}
+function renderAll(){renderHeader();renderDecisions();renderParts();renderGuide();renderLog();}
+
+/* =====================================================================
+   BETA LAB — machine simulator
+   ===================================================================== */
+const Lab=(()=>{
+  const MODES={
+    pen:{bed:[200,140],tool:0.5,feed:1500,hint:'0.5 mm fine-liner on paper. Lifted by a servo between strokes.',presets:['calib','star','spiral','rose','waves'],colors:['#16215C','#111111','#B3261E','#1F6B3A']},
+    brush:{bed:[200,140],tool:2.6,feed:900,hint:'Soft brush on a spring holder. Strokes taper in and out, like real paint.',presets:['waves','rose','spiral','star'],colors:['#1C3F94','#C2381F','#1F7A57','#7A2E8E','#E0A100','#111111']},
+    polish:{bed:[30,36],tool:1.6,feed:400,hint:'Polish pen on a practice tip, shown 30 × 36 mm around the jig origin. Everything is clipped to the safety envelope.',presets:['full','french','dots','stripes','heart','overspill'],colors:['#C8102E','#8E1F4F','#E8A0A8','#1B1B3A','#2D6A5E','#D4AF37','#F2E6DA']}
+  };
+  const PRESET_NAMES={calib:'Calibration',star:'Star',spiral:'Spiral',rose:'Rose',waves:'Waves',full:'Full coat',french:'French tip',dots:'Polka dots',stripes:'Stripes',heart:'Heart',overspill:'Overspill test'};
+  const NAIL={cx:15,cy:18.5,a:7.5,b:10.5,p:2.6};
+  let mode='pen',strokes=[],cur=null,plan=null,color=MODES.pen.colors[0],coat='color',feed=1500,simx=8,lift='servo',margin=0.8;
+  let running=false,paused=false,si=0,sp=0,last=0,simT=0,head={x:0,y:140,down:false};
+  let scale=4,dpr=1,cssW=0,cssH=0;
+  const stage=$('#stage'),cBg=$('#cBg'),cInk=$('#cInk'),cFx=$('#cFx');
+  const bg=cBg.getContext('2d'),ink=cInk.getContext('2d'),fx=cFx.getContext('2d');
+  const B=()=>MODES[mode].bed;
+
+  function fit(){
+    const wrap=stage.parentElement; const avail=wrap.clientWidth-28; if(avail<=0) return;
+    const [bw,bh]=B(); const maxH=Math.max(320,window.innerHeight*0.62);
+    scale=Math.min(avail/bw,maxH/bh); cssW=Math.floor(bw*scale); cssH=Math.floor(bh*scale);
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    stage.style.width=cssW+'px'; stage.style.height=cssH+'px';
+    [cBg,cInk,cFx].forEach(c=>{c.width=cssW*dpr;c.height=cssH*dpr;c.style.width=cssW+'px';c.style.height=cssH+'px';c.getContext('2d').setTransform(dpr*scale,0,0,dpr*scale,0,0);});
+    drawBg(); rebuild(); drawFx();
+  }
+
+  /* ---- nail geometry (superellipse) ---- */
+  function inNail(x,y,m){const a=NAIL.a-m,b=NAIL.b-m;if(a<=0||b<=0)return false;return Math.pow(Math.abs((x-NAIL.cx)/a),NAIL.p)+Math.pow(Math.abs((y-NAIL.cy)/b),NAIL.p)<=1;}
+  function nailPath(ctx,m){const a=NAIL.a-m,b=NAIL.b-m,e=2/NAIL.p;ctx.beginPath();for(let i=0;i<=160;i++){const t=i/160*Math.PI*2,c=Math.cos(t),s=Math.sin(t);const x=NAIL.cx+a*Math.sign(c)*Math.pow(Math.abs(c),e),y=NAIL.cy+b*Math.sign(s)*Math.pow(Math.abs(s),e);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();}
+
+  /* ---- background ---- */
+  function drawBg(){
+    const [bw,bh]=B(); bg.clearRect(0,0,bw,bh);
+    if(mode==='polish'){
+      bg.fillStyle='#0E2748';bg.fillRect(0,0,bw,bh);
+      for(let x=0;x<=bw;x+=1){bg.strokeStyle=x%5===0?'rgba(150,190,255,.22)':'rgba(150,190,255,.08)';bg.lineWidth=1/scale;bg.beginPath();bg.moveTo(x,0);bg.lineTo(x,bh);bg.stroke();}
+      for(let y=0;y<=bh;y+=1){bg.strokeStyle=y%5===0?'rgba(150,190,255,.22)':'rgba(150,190,255,.08)';bg.beginPath();bg.moveTo(0,y);bg.lineTo(bw,y);bg.stroke();}
+      // tip stick
+      bg.fillStyle='#5B6B85';bg.fillRect(NAIL.cx-3,NAIL.cy+NAIL.b-1,6,bh);
+      bg.fillStyle='rgba(0,0,0,.25)';bg.fillRect(NAIL.cx-3,NAIL.cy+NAIL.b-1,1,bh);
+      // practice tip
+      const g=bg.createLinearGradient(NAIL.cx-NAIL.a,0,NAIL.cx+NAIL.a,0);
+      g.addColorStop(0,'#E9DDD3');g.addColorStop(.5,'#F7EFE8');g.addColorStop(1,'#E2D4C8');
+      nailPath(bg,0);bg.fillStyle=g;bg.fill();bg.strokeStyle='rgba(255,255,255,.7)';bg.lineWidth=.12;bg.stroke();
+      // envelope
+      nailPath(bg,margin);bg.setLineDash([.5,.4]);bg.strokeStyle='#FF7A45';bg.lineWidth=.12;bg.stroke();bg.setLineDash([]);
+      bg.fillStyle='rgba(211,226,255,.75)';bg.font='0.9px Consolas, monospace';
+      bg.fillText('PRACTICE TIP  15 × 21 MM',1,1.6);bg.fillText('SAFETY ENVELOPE  −'+margin.toFixed(1)+' MM',1,2.9);
+      bg.fillText('JIG ORIGIN',NAIL.cx+NAIL.a+1.2,NAIL.cy+.3);
+      bg.strokeStyle='rgba(255,122,69,.7)';bg.lineWidth=.1;bg.beginPath();bg.moveTo(NAIL.cx-1,NAIL.cy);bg.lineTo(NAIL.cx+1,NAIL.cy);bg.moveTo(NAIL.cx,NAIL.cy-1);bg.lineTo(NAIL.cx,NAIL.cy+1);bg.stroke();
+    } else {
+      bg.fillStyle='#FBFAF6';bg.fillRect(0,0,bw,bh);
+      bg.lineWidth=1/scale;
+      for(let x=0;x<=bw;x+=5){bg.strokeStyle=x%50===0?'rgba(31,79,184,.22)':(x%10===0?'rgba(31,79,184,.10)':'rgba(31,79,184,.04)');bg.beginPath();bg.moveTo(x,0);bg.lineTo(x,bh);bg.stroke();}
+      for(let y=0;y<=bh;y+=5){bg.strokeStyle=y%50===0?'rgba(31,79,184,.22)':(y%10===0?'rgba(31,79,184,.10)':'rgba(31,79,184,.04)');bg.beginPath();bg.moveTo(0,y);bg.lineTo(bw,y);bg.stroke();}
+      bg.fillStyle='rgba(31,79,184,.55)';bg.font='3px Consolas, monospace';
+      for(let x=50;x<bw;x+=50)bg.fillText(x,x+.8,bh-1.4);
+      for(let y=50;y<bh;y+=50)bg.fillText(bh-y,.8,y-1);
+      bg.fillText('0,0',.8,bh-1.4);
+    }
+  }
+
+  /* ---- presets ---- */
+  function circle(cx,cy,r,n=120){const a=[];for(let i=0;i<=n;i++){const t=i/n*Math.PI*2;a.push({x:cx+r*Math.cos(t),y:cy+r*Math.sin(t)})}return a;}
+  function preset(name){
+    const P=[];
+    if(name==='calib'){P.push([{x:50,y:20},{x:150,y:20},{x:150,y:120},{x:50,y:120},{x:50,y:20}]);P.push(circle(100,70,30));P.push([{x:95,y:70},{x:105,y:70}],[{x:100,y:65},{x:100,y:75}]);}
+    if(name==='star'){const s=[];for(let i=0;i<=10;i++){const r=i%2?22:55,t=-Math.PI/2+i*Math.PI/5;s.push({x:100+r*Math.cos(t),y:72+r*Math.sin(t)})}P.push(s);P.push(circle(100,72,62,160));}
+    if(name==='spiral'){const s=[];for(let t=0;t<=Math.PI*2*9;t+=.05){const r=2+t*0.95;s.push({x:100+r*Math.cos(t),y:70+r*Math.sin(t)})}P.push(s);}
+    if(name==='rose'){const s=[];for(let t=0;t<=Math.PI*2+.01;t+=.01){const r=58*Math.cos(4*t);s.push({x:100+r*Math.cos(t),y:70+r*Math.sin(t)})}P.push(s);P.push(circle(100,70,8));}
+    if(name==='waves'){for(let k=0;k<9;k++){const s=[];const y0=22+k*12;for(let x=20;x<=180;x+=1)s.push({x:k%2?200-x:x,y:y0+5*Math.sin(((k%2?200-x:x)/18)+k*.6)});P.push(s);}}
+    const {cx,cy,a,b}=NAIL;
+    if(name==='full'){let k=0;for(let x=cx-a;x<=cx+a;x+=1.15,k++){P.push(k%2?[{x,y:cy+b+1},{x,y:cy-b-1}]:[{x,y:cy-b-1},{x,y:cy+b+1}])}}
+    if(name==='french'){const yb=cy-b*0.42;let k=0;for(let y=cy-b-.5;y<=yb;y+=1.0,k++){P.push(k%2?[{x:cx+a+1,y},{x:cx-a-1,y}]:[{x:cx-a-1,y},{x:cx+a+1,y}])}const arc=[];for(let x=cx-a;x<=cx+a;x+=.25)arc.push({x,y:yb+0.9*Math.cos((x-cx)/a*Math.PI/2)});P.push(arc);}
+    if(name==='dots'){for(let y=cy-b+2;y<=cy+b-1.5;y+=3.2)for(let x=cx-a+1.5+((Math.round((y-cy)/3.2)%2+2)%2)*1.6;x<=cx+a-1;x+=3.2)P.push(circle(x,y,.3,10));}
+    if(name==='stripes'){[-3.2,0,3.2].forEach((dx,i)=>{P.push(i%2?[{x:cx+dx,y:cy+b+1},{x:cx+dx,y:cy-b-1}]:[{x:cx+dx,y:cy-b-1},{x:cx+dx,y:cy+b+1}])});}
+    if(name==='heart'){const s=[];for(let t=0;t<=Math.PI*2+.01;t+=.04){const x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);s.push({x:cx+x*.26,y:cy-1-y*.26})}P.push(s);P.push(circle(cx,cy-1,1.2,30));P.push(circle(cx,cy-1,2.2,40));}
+    if(name==='overspill'){P.push(circle(cx,cy,9.5,140));for(let x=cx-a-2;x<=cx+a+2;x+=1.6)P.push([{x,y:cy-b-3},{x,y:cy+b+3}]);}
+    return P;
+  }
+
+  /* ---- planning: resample, clip to envelope, build moves ---- */
+  function resample(pts,step){const o=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/step));for(let j=1;j<=n;j++)o.push({x:a.x+(b.x-a.x)*j/n,y:a.y+(b.y-a.y)*j/n});}return o;}
+  function allowed(p){const[bw,bh]=B();if(mode==='polish')return inNail(p.x,p.y,margin);return p.x>=0&&p.x<=bw&&p.y>=0&&p.y<=bh;}
+  function rebuild(){
+    const ok=[],blocked=[],step=mode==='polish'?.15:.6;
+    strokes.forEach(s=>{if(s.length<2)return;const pts=resample(s,step);let c=null,cb=null;
+      pts.forEach(p=>{if(allowed(p)){if(cb){cb.push(p);if(cb.length>1)blocked.push(cb);cb=null}(c=c||[]).push(p)}else{if(c){if(c.length>1)ok.push(c);c=null;cb=[pts[Math.max(0,pts.indexOf(p)-1)]]}(cb=cb||[]).push(p)}});
+      if(c&&c.length>1)ok.push(c);if(cb&&cb.length>1)blocked.push(cb);});
+    const segs=[];const[,bh]=B();let pos={x:0,y:bh},drawLen=0,travel=0;
+    ok.forEach((s,k)=>{let sl=0;for(let i=1;i<s.length;i++)sl+=Math.hypot(s[i].x-s[i-1].x,s[i].y-s[i-1].y);
+      const tl=Math.hypot(s[0].x-pos.x,s[0].y-pos.y);if(tl>1e-6){segs.push({x0:pos.x,y0:pos.y,x1:s[0].x,y1:s[0].y,len:tl,draw:false,k});travel+=tl;}
+      let acc=0;for(let i=1;i<s.length;i++){const l=Math.hypot(s[i].x-s[i-1].x,s[i].y-s[i-1].y);if(l<1e-6)continue;segs.push({x0:s[i-1].x,y0:s[i-1].y,x1:s[i].x,y1:s[i].y,len:l,draw:true,k,s0:acc,sl});acc+=l;}
+      drawLen+=sl;pos=s[s.length-1];});
+    const back=Math.hypot(pos.x,pos.y-bh);if(ok.length&&back>1e-6){segs.push({x0:pos.x,y0:pos.y,x1:0,y1:bh,len:back,draw:false,k:ok.length});travel+=back;}
+    plan={ok,blocked,segs,drawLen,travel};
+    updateTele();
+  }
+  const travelFeed=()=>mode==='polish'?1200:3000;
+  const estSec=()=>plan?(plan.drawLen/feed*60+plan.travel/travelFeed()*60+plan.ok.length*(lift==='servo'?.4:.6)):0;
+
+  /* ---- ink rendering ---- */
+  function coatStyle(){
+    if(mode!=='polish')return{c:color,a:mode==='pen'?1:.55};
+    if(coat==='base')return{c:'#F3D6CF',a:.38};
+    if(coat==='top')return{c:'#FFFFFF',a:.16};
+    return{c:color,a:.9};
+  }
+  function paint(sg,t0,t1){
+    const x0=sg.x0+(sg.x1-sg.x0)*t0,y0=sg.y0+(sg.y1-sg.y0)*t0,x1=sg.x0+(sg.x1-sg.x0)*t1,y1=sg.y0+(sg.y1-sg.y0)*t1;
+    const st=coatStyle(),w=MODES[mode].tool;ink.save();ink.lineCap='round';ink.lineJoin='round';
+    if(mode==='pen'){ink.strokeStyle=st.c;ink.globalAlpha=.92;ink.lineWidth=Math.max(w,1.1/scale);ink.beginPath();ink.moveTo(x0,y0);ink.lineTo(x1,y1);ink.stroke();}
+    else if(mode==='brush'){
+      const s=sg.s0+sg.len*(t0+t1)/2,taper=Math.min(1,s/5,(sg.sl-s)/5),ww=w*(.25+.75*Math.max(0,taper))*(.88+.12*Math.sin(s*.9));
+      const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;ink.strokeStyle=st.c;
+      for(let i=0;i<5;i++){const o=(i-2)/2*ww*.42;ink.globalAlpha=i===2?.5:.22;ink.lineWidth=ww*(i===2?.55:.28);ink.beginPath();ink.moveTo(x0+nx*o,y0+ny*o);ink.lineTo(x1+nx*o,y1+ny*o);ink.stroke();}
+    } else {nailPath(ink,0);ink.clip();ink.strokeStyle=st.c;ink.globalAlpha=st.a;ink.lineWidth=w;ink.beginPath();ink.moveTo(x0,y0);ink.lineTo(x1,y1);ink.stroke();}
+    ink.restore();
+  }
+  function gloss(){ink.save();nailPath(ink,0);ink.clip();const g=ink.createLinearGradient(NAIL.cx-NAIL.a,0,NAIL.cx+NAIL.a,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.28,'rgba(255,255,255,.55)');g.addColorStop(.36,'rgba(255,255,255,0)');ink.fillStyle=g;ink.fillRect(NAIL.cx-NAIL.a,NAIL.cy-NAIL.b,NAIL.a*2,NAIL.b*1.3);ink.restore();}
+
+  /* ---- overlay ---- */
+  function drawFx(){
+    const[bw,bh]=B();fx.clearRect(0,0,bw,bh);const px=1/scale;
+    if(plan){
+      fx.lineCap='round';fx.lineJoin='round';
+      if(!running){fx.setLineDash([4*px,3*px]);fx.strokeStyle=mode==='polish'?'rgba(120,170,255,.75)':'rgba(31,79,184,.55)';fx.lineWidth=1.2*px;
+        plan.ok.forEach(s=>{fx.beginPath();s.forEach((p,i)=>i?fx.lineTo(p.x,p.y):fx.moveTo(p.x,p.y));fx.stroke();});}
+      fx.setLineDash([3*px,3*px]);fx.strokeStyle='rgba(255,90,90,.9)';fx.lineWidth=1.6*px;
+      plan.blocked.forEach(s=>{fx.beginPath();s.forEach((p,i)=>i?fx.lineTo(p.x,p.y):fx.moveTo(p.x,p.y));fx.stroke();});
+      fx.setLineDash([]);
+    }
+    if(cur&&cur.length>1){fx.strokeStyle=mode==='polish'?'#FFB08F':'#E2552B';fx.lineWidth=2*px;fx.beginPath();cur.forEach((p,i)=>i?fx.lineTo(p.x,p.y):fx.moveTo(p.x,p.y));fx.stroke();}
+    // gantry
+    const g=mode==='polish'?'rgba(211,226,255,.28)':'rgba(18,26,43,.16)';
+    fx.fillStyle=g;fx.fillRect(head.x-3*px,0,6*px,bh);fx.fillRect(0,head.y-2*px,bw,4*px);
+    const r=14*px;fx.strokeStyle=mode==='polish'?'#D3E2FF':'#121A2B';fx.lineWidth=1.5*px;fx.strokeRect(head.x-r,head.y-r,r*2,r*2);
+    fx.beginPath();fx.arc(head.x,head.y,(head.down?5:7)*px,0,Math.PI*2);fx.fillStyle=head.down?'#FF7A45':'rgba(0,0,0,0)';fx.fill();fx.strokeStyle=head.down?'#FF7A45':(mode==='polish'?'#D3E2FF':'#121A2B');fx.stroke();
+    fx.beginPath();fx.moveTo(head.x-r*1.6,head.y);fx.lineTo(head.x-r,head.y);fx.moveTo(head.x+r,head.y);fx.lineTo(head.x+r*1.6,head.y);fx.moveTo(head.x,head.y-r*1.6);fx.lineTo(head.x,head.y-r);fx.moveTo(head.x,head.y+r);fx.lineTo(head.x,head.y+r*1.6);fx.stroke();
+  }
+  const fmtT=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  function updateTele(){
+    const[,bh]=B();$('#tX').textContent=head.x.toFixed(2);$('#tY').textContent=(bh-head.y).toFixed(2);
+    const t=$('#tTool');t.textContent=head.down?'DOWN':'UP';t.classList.toggle('down',head.down);
+    const n=plan?plan.ok.length:0,segs=plan?plan.segs:[];const k=running&&segs[si]?Math.min(n,segs[si].k+1):(n&&si>=segs.length&&segs.length?n:0);
+    $('#tStroke').textContent=k+' / '+n;
+    const total=segs.reduce((a,s)=>a+s.len,0);let doneL=0;for(let i=0;i<Math.min(si,segs.length);i++)doneL+=segs[i].len;doneL+=sp;
+    $('#tProg').textContent=total?Math.min(100,Math.round(doneL/total*100))+'%':'0%';
+    $('#tEst').textContent=fmtT(estSec());$('#tLen').textContent=(plan?plan.drawLen:0).toFixed(mode==='polish'?1:0)+' mm';
+    const b=$('#tBlk');b.textContent=plan?plan.blocked.length:0;b.classList.toggle('down',!!(plan&&plan.blocked.length));
+  }
+
+  /* ---- run loop ---- */
+  function run(){
+    if(running){return}
+    if(!plan||!plan.ok.length){flash('Draw something or pick a pattern first');return}
+    running=true;paused=false;si=0;sp=0;simT=0;last=performance.now();$('#bRun').textContent='Running…';$('#bPause').textContent='Pause';requestAnimationFrame(tick);
+  }
+  function tick(ts){
+    if(!running)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;
+    if(!paused){
+      let budget=dt*simx*(feed/60);const segs=plan.segs;
+      while(budget>1e-9&&si<segs.length){
+        const sg=segs[si],mul=sg.draw?1:travelFeed()/feed,rem=sg.len-sp,adv=Math.min(rem,budget*mul),t0=sp/sg.len,t1=(sp+adv)/sg.len;
+        if(sg.draw)paint(sg,t0,t1);
+        sp+=adv;budget-=adv/mul;head={x:sg.x0+(sg.x1-sg.x0)*t1,y:sg.y0+(sg.y1-sg.y0)*t1,down:sg.draw};
+        if(sp>=sg.len-1e-9){si++;sp=0;}
+      }
+      if(si>=segs.length){running=false;head.down=false;if(mode==='polish'&&coat==='top')gloss();$('#bRun').textContent='▶ Run again';}
+    }
+    drawFx();updateTele();if(running)requestAnimationFrame(tick);
+  }
+  function stop(){running=false;paused=false;$('#bRun').textContent='▶ Run machine';}
+
+  /* ---- G-code export ---- */
+  function rdp(pts,eps){if(pts.length<3)return pts;let dm=0,ix=0;const a=pts[0],b=pts[pts.length-1],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1e-9;
+    for(let i=1;i<pts.length-1;i++){const d=Math.abs(dy*pts[i].x-dx*pts[i].y+b.x*a.y-b.y*a.x)/L;if(d>dm){dm=d;ix=i}}
+    if(dm>eps){const l=rdp(pts.slice(0,ix+1),eps),r=rdp(pts.slice(ix),eps);return l.slice(0,-1).concat(r)}return[a,b];}
+  function gcode(){
+    if(!plan||!plan.ok.length){flash('Nothing to export yet');return null}
+    const[,bh]=B(),dp=mode==='polish'?3:2,f=n=>n.toFixed(dp);
+    const up=lift==='servo'?['M3 S30 ; tool up','G4 P0.2']:['G0 Z3.000 ; tool up'];
+    const down=lift==='servo'?['M3 S90 ; tool down','G4 P0.2']:['G1 Z0.000 F300 ; tool down'];
+    const ox=mode==='polish'?-NAIL.cx:0,oy=mode==='polish'?-(bh-NAIL.cy):0;
+    const L=[`; NPM-1 Beta Lab export · ${new Date().toISOString().slice(0,16).replace('T',' ')}`,`; mode: ${mode}${mode==='polish'?' · coat: '+coat+' · margin: '+margin+' mm':''}`,`; strokes: ${plan.ok.length} · blocked (not exported): ${plan.blocked.length}`,`; est. job time: ${fmtT(estSec())}`,
+      mode==='polish'?'; coordinates are relative to the JIG ORIGIN (nail centre). Set work zero there first: G10 L20 P1 X0 Y0':'; origin = bottom-left of the bed',
+      'G21 ; millimetres','G90 ; absolute','G94',...up];
+    plan.ok.forEach((s,i)=>{const r=rdp(s,mode==='polish'?.02:.05);L.push(`; stroke ${i+1}`,`G0 X${f(r[0].x+ox)} Y${f(bh-r[0].y+oy)}`,...down,`G1 F${feed}`);r.slice(1).forEach(p=>L.push(`G1 X${f(p.x+ox)} Y${f(bh-p.y+oy)}`));L.push(...up);});
+    L.push('G0 X0 Y0','M5','; end');return L.join('\n');
+  }
+
+  /* ---- pointer drawing ---- */
+  function toMM(e){const r=cFx.getBoundingClientRect();return{x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale}}
+  cFx.addEventListener('pointerdown',e=>{if(running)return;cFx.setPointerCapture(e.pointerId);cur=[toMM(e)];drawFx();});
+  cFx.addEventListener('pointermove',e=>{if(!cur)return;const p=toMM(e),l=cur[cur.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>(mode==='polish'?.12:.5)){cur.push(p);drawFx();}});
+  const endDraw=()=>{if(!cur)return;if(cur.length>1)strokes.push(cur);cur=null;rebuild();drawFx();};
+  cFx.addEventListener('pointerup',endDraw);cFx.addEventListener('pointercancel',endDraw);
+
+  /* ---- UI wiring ---- */
+  let ft;function flash(m){const h=$('#bedHint');h.textContent=m;h.style.color='#FF9B73';clearTimeout(ft);ft=setTimeout(()=>{h.textContent=hintText();h.style.color=''},2200)}
+  const hintText=()=>mode==='polish'?'Draw on the nail, or pick a pattern':'Draw here with your finger or mouse';
+  function setMode(m){
+    stop();mode=m;strokes=[];cur=null;const M=MODES[m];feed=M.feed;$('#feed').value=feed;$('#feedO').textContent=feed+' mm/min';
+    color=M.colors[0];const[bw,bh]=M.bed;head={x:0,y:bh,down:false};
+    $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    $('#modeHint').textContent=M.hint;$('#bedLabel').textContent=(m==='polish'?'NAIL VIEW':'BED')+' · '+bw+' × '+bh+' MM · '+(m==='polish'?'POLISH PEN':m.toUpperCase());
+    $('#bedHint').textContent=hintText();
+    $('#presets').innerHTML=M.presets.map(p=>`<button data-p="${p}">${PRESET_NAMES[p]}</button>`).join('');
+    $$('#presets button').forEach(b=>b.onclick=()=>{stop();strokes=preset(b.dataset.p);rebuild();drawFx();});
+    $('#swatches').innerHTML=M.colors.map(c=>`<button style="background:${c}" data-c="${c}" class="${c===color?'on':''}" aria-label="colour ${c}"></button>`).join('');
+    $$('#swatches button').forEach(b=>b.onclick=()=>{color=b.dataset.c;$$('#swatches button').forEach(x=>x.classList.toggle('on',x===b));});
+    $('#coatBlk').style.display=m==='polish'?'':'none';$('#marginRow').style.display=m==='polish'?'':'none';$('#envelope').style.display=m==='polish'?'':'none';
+    fit();ink.clearRect(0,0,bw,bh);
+  }
+  $$('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  $$('#coatSeg button').forEach(b=>b.onclick=()=>{coat=b.dataset.c;$$('#coatSeg button').forEach(x=>x.classList.toggle('on',x===b));});
+  $$('#liftSeg button').forEach(b=>b.onclick=()=>{lift=b.dataset.l;$$('#liftSeg button').forEach(x=>x.classList.toggle('on',x===b));updateTele();});
+  $('#feed').oninput=e=>{feed=+e.target.value;$('#feedO').textContent=feed+' mm/min';updateTele();};
+  $('#simx').oninput=e=>{simx=+e.target.value;$('#simxO').textContent=simx+'× speed';};
+  $('#margin').oninput=e=>{margin=+e.target.value;$('#marginO').textContent=margin.toFixed(1)+' mm';drawBg();rebuild();drawFx();};
+  $('#bRun').onclick=()=>{if(!running){run()}};
+  $('#bPause').onclick=()=>{if(!running)return;paused=!paused;$('#bPause').textContent=paused?'Resume':'Pause';};
+  $('#bUndo').onclick=()=>{if(running)return;strokes.pop();rebuild();drawFx();};
+  $('#bClearInk').onclick=()=>{stop();const[bw,bh]=B();ink.clearRect(0,0,bw,bh);head={x:0,y:bh,down:false};si=0;sp=0;drawFx();updateTele();};
+  $('#bClear').onclick=()=>{stop();strokes=[];rebuild();drawFx();};
+  let lastG='';
+  $('#bG').onclick=()=>{const g=gcode();if(!g)return;lastG=g;$('#gPre').textContent=g;$('#gInfo').textContent='G-CODE · '+g.split('\n').length+' LINES · '+(lift==='servo'?'SERVO LIFT':'Z LIFT');$('#gwrap').classList.add('on');$('#gwrap').scrollIntoView({behavior:'smooth',block:'nearest'});};
+  $('#gDl').onclick=()=>dl(`npm1-${mode}${mode==='polish'?'-'+coat:''}.gcode`,lastG,'text/plain');
+  $('#gCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(lastG);$('#gCopy').textContent='Copied';setTimeout(()=>$('#gCopy').textContent='Copy',1400);};
+  $('#gClose').onclick=()=>$('#gwrap').classList.remove('on');
+  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#lab').classList.contains('on')){stop();fit();}},200)});
+
+  return{fit,init:()=>setMode('pen')};
+})();
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+renderAll();
+Lab.init();
+// Shared online the viewer blocks file downloads, so show only the Copy buttons there
+if(window.self!==window.top){['#gDl','#exportLog'].forEach(s=>{const e=$(s);if(e)e.style.display='none'});}
+const start=(location.hash||'#overview').slice(1);
+if(document.getElementById(start)) show(start);
+</script>
+</body>
+</html>
