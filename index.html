@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NPM-1 · Nail Polish Machine · Build Dossier</title>
 <meta name="claude:search" content="A build dossier for a Raspberry Pi pen-plotter that grows from drawing on paper to painting to applying nail polish. Tabs cover a phased roadmap, decision cards, a shopping list with prices, a one-step-at-a-time build guide, and a blueprint-style machine simulator that plots pen, brush or polish strokes and exports G-code. Looks like an engineering spec sheet with a dark blueprint lab.">
 <style>
@@ -14,8 +14,9 @@
   --sans:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
   --mono:"JetBrains Mono","Cascadia Code","Cascadia Mono",Consolas,ui-monospace,monospace;
 }
-*{box-sizing:border-box}
-html,body{margin:0}
+*{box-sizing:border-box;min-width:0}
+nav.tabs button,.pill,.btn,.label{flex-shrink:0}
+html,body{margin:0;overflow-x:clip}
 body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
 .mono{font-family:var(--mono)}
@@ -23,7 +24,7 @@ body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit
 h1,h2,h3,h4{margin:0;letter-spacing:-.015em}
 p{margin:0 0 12px}
 a{color:var(--blue)}
-code,.code{font-family:var(--mono);font-size:.86em;background:var(--paper2);border:1px solid var(--rule);padding:1px 6px;border-radius:3px}
+code,.code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.86em;background:var(--paper2);border:1px solid var(--rule);padding:1px 6px;border-radius:3px}
 
 /* ---------- Header / title block ---------- */
 .mast{border-bottom:2px solid var(--ink);background:var(--paper)}
@@ -98,6 +99,7 @@ ul.ticks li:before{content:"";position:absolute;left:2px;top:15px;width:9px;heig
 .phase.done .n{color:var(--ok)}
 .diagram{background:var(--bp);border:1px solid var(--bp);padding:10px;background-image:linear-gradient(var(--bpline) 1px,transparent 1px),linear-gradient(90deg,var(--bpline) 1px,transparent 1px);background-size:24px 24px}
 .diagram svg{width:100%;height:auto;display:block}
+.arch{grid-template-columns:1.35fr 1fr}
 .safety{border:1.5px solid var(--accent);background:#FFF7F3}
 .safety h3{color:#B23A15}
 .safety ol{margin:0;padding-left:20px}
@@ -236,6 +238,59 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px}
   .brand .code-name{font-size:48px}
   .ptable .hide-s{display:none}
 }
+/* ---------- Phone (iPhone etc.) ---------- */
+@media (max-width:600px){
+  body{font-size:15.5px}
+  .wrap{padding:0 16px}
+  .docstrip{flex-wrap:wrap;gap:6px}
+  .docstrip .l .label:nth-child(2){display:none}
+  .docstrip .label{flex-shrink:1}
+  #saveState{font-size:9.5px}
+  .mastgrid{padding:22px 0 20px;gap:18px}
+  .brand .code-name{font-size:42px}
+  .brand .sub{font-size:16px}
+  .tblock{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tblock div{padding:7px 9px}
+  .tblock b{font-size:12px;overflow-wrap:anywhere}
+  nav.tabs button{padding:13px 12px 11px;font-size:13.5px}
+  section.view{padding:26px 0 60px}
+  .sechead{flex-direction:column;align-items:flex-start;gap:12px}
+  .sechead h2{font-size:25px;line-height:1.15}
+  .specs{grid-template-columns:1fr 1fr;margin-bottom:24px}
+  .specs div{padding:12px}
+  .specs div:last-child{grid-column:1/-1}
+  .roadmap{grid-template-columns:1fr}
+  .phase{padding:16px 0!important;border-right:0}
+  .phase.cur:before{left:0}
+  .arch{grid-template-columns:1fr}
+  .panel{padding:18px}
+  .decbar .meter{width:120px}
+  .dec-h{grid-template-columns:1fr;gap:6px;padding:16px}
+  .dec-h>div:last-child{flex-direction:row!important;align-items:center!important}
+  .opts{grid-template-columns:1fr}
+  .opt{border-right:0;border-bottom:1px solid var(--rule)}
+  .opt:last-child{border-bottom:0}
+  .totals b{font-size:22px}
+  .ptable{font-size:14px}
+  .ptable th,.ptable td{padding:10px 8px}
+  .ptable td.num{font-size:12px}
+  .ptable th:nth-child(3),.ptable td:nth-child(3){display:none}
+  .ptable tr.grp td{font-size:11px}
+  .phasebar{grid-template-columns:repeat(3,1fr)}
+  .stepmain{padding:20px 18px 22px}
+  .stepmain h3{font-size:23px}
+  .stepmain .why{font-size:15px}
+  .stepmain ol li{padding-left:34px}
+  .stepside{padding:18px}
+  .bedwrap{padding:10px}
+  .labgrid{gap:14px}
+  .tele{grid-template-columns:repeat(2,1fr)}
+  .tele div{border-right:1px solid var(--bp3);border-bottom:1px solid var(--bp3)}
+  .tele div:nth-child(2n){border-right:0}
+  .tele div:nth-last-child(-n+2){border-bottom:0}
+  .gwrap .gh{flex-wrap:wrap;gap:8px}
+  footer .wrap{flex-direction:column;gap:6px}
+}
 </style>
 </head>
 <body>
@@ -289,7 +344,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px}
     <div class="sechead" style="margin-top:6px"><div><span class="label">Roadmap</span><h2>Six phases. Each one has a gate.</h2><p>You don't start a phase until the one before it passes its gate. Paper comes before paint, paint before practice nails, and practice nails before a real finger.</p></div></div>
     <div class="roadmap" id="roadmap"></div>
 
-    <div class="grid2" style="grid-template-columns:1.35fr 1fr">
+    <div class="grid2 arch">
       <div>
         <span class="label" style="display:block;margin-bottom:10px">System Architecture</span>
         <div class="diagram">
